@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLUIDSIM 3D | Exhibition Edition</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #080F1E;
+      --panel: #111C30;
+      --card: #17243A;
+      --card2: #1D2C45;
+      --cyan: #38BDF8;
+      --blue: #2563EB;
+      --green: #22C55E;
+      --red: #FB7185;
+      --yellow: #FACC15;
+      --white: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #293B55;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--white);
+      padding: 16px 20px 28px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .brand h1 span {
+      color: var(--cyan);
+    }
+
+    .brand .subtitle {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .meta-edition { color: var(--muted); }
+    .meta-online { color: var(--green); }
+
+    /* PANEL & SECTION TITLE */
+    .panel {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* INPUT GRID */
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) 1.5fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .input-box label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .input-box input, .input-box select {
+      width: 100%;
+      background-color: var(--card);
+      color: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .input-box input:focus, .input-box select:focus {
+      border-color: var(--cyan);
+    }
+
+    .unit-hint {
+      display: block;
+      text-align: right;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .control-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    button {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--white);
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover { opacity: 0.9; }
+    .btn-run { background-color: var(--blue); }
+    .btn-play { background-color: #15803D; }
+    .btn-pause { background-color: #B45309; }
+    .btn-reset { background-color: #475569; }
+
+    /* WARNING BANNER */
+    .warning-banner {
+      display: none;
+      background-color: rgba(251, 113, 133, 0.15);
+      border: 1px solid var(--red);
+      color: var(--red);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    /* KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .kpi-unit {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* MAIN CONTENT GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2.3fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    #plot3d {
+      width: 100%;
+      height: 360px;
+    }
+
+    .charts-2d {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    #plotV, #plotP {
+      width: 100%;
+      height: 250px;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* SIDE TABLE & DETAILS */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--card);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+
+    th {
+      background-color: var(--card2);
+      color: var(--cyan);
+      font-size: 0.75rem;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    td {
+      padding: 9px 8px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .detail-box {
+      background-color: var(--card);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.78rem;
+      color: var(--white);
+      white-space: pre-wrap;
+      max-height: 350px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+    }
+
+    /* ANALYSIS & FOOTER */
+    .analysis-text {
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+
+    /* RESPONSIVE BREAKPOINTS (TABLET & SMARTPHONE) */
+    @media (max-width: 1100px) {
+      .input-grid { grid-template-columns: repeat(2, 1fr); }
+      .control-box { grid-column: span 2; }
+      .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .input-grid { grid-template-columns: 1fr; }
+      .control-box { grid-column: span 1; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-2d { grid-template-columns: 1fr; }
+      #plot3d { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <h1><span>FLUIDSIM</span> 3D</h1>
+        <span class="subtitle">ENGINEERING FLUID DYNAMICS SIMULATOR</span>
+      </div>
+      <div class="header-meta">
+        <span class="meta-edition">EXHIBITION EDITION &nbsp;|&nbsp; 2026</span>
+        <span class="meta-online">● SYSTEM ONLINE</span>
+      </div>
+    </header>
+
+    <!-- 01 / INPUT PANEL -->
+    <div class="panel">
+      <div class="section-title">01 / Simulation Parameters</div>
+      <div class="input-grid">
+        <div class="input-box">
+          <label for="d1">Diameter D1</label>
+          <input type="number" id="d1" value="0.10" step="0.01" min="0.005" />
+          <span class="unit-hint">m</span>
+        </div>
+        <div class="input-box">
+          <label for="d2">Diameter D2</label>
+          <input type="number" id="d2" value="0.05" step="0.01" min="0.005" />
+          <span class="unit-hint">m</span>
+        </div>
+        <div class="input-box">
+          <label for="v1">Inlet Velocity</label>
+          <input type="number" id="v1" value="2.0" step="0.1" min="0.01" />
+          <span class="unit-hint">m/s</span>
+        </div>
+        <div class="input-box">
+          <label for="p1">Inlet Pressure</label>
+          <input type="number" id="p1" value="200" step="5" min="1" />
+          <span class="unit-hint">kPa</span>
+        </div>
+        <div class="control-box">
+          <div class="btn-row">
+            <button class="btn-run" onclick="runSimulation()">RUN</button>
+            <button class="btn-play" onclick="playAnim()">PLAY</button>
+            <button class="btn-pause" onclick="pauseAnim()">PAUSE</button>
+            <button class="btn-reset" onclick="resetSim()">RESET</button>
+          </div>
+          <div class="input-box">
+            <label for="direction">Flow Direction</label>
+            <select id="direction" onchange="runSimulation()">
+              <option value="1">D1 → D2</option>
+              <option value="-1">D2 → D1</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WARNING BANNER -->
+    <div id="warningBanner" class="warning-banner"></div>
+
+    <!-- KPI DASHBOARD -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-header"><span style="color:var(--cyan);">●</span> VELOCITY INLET</div>
+        <div class="kpi-value" id="kpiV1" style="color:var(--cyan);">2.000</div>
+        <div class="kpi-unit">m/s</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span style="color:var(--green);">●</span> VELOCITY OUTLET</div>
+        <div class="kpi-value" id="kpiV2" style="color:var(--green);">8.000</div>
+        <div class="kpi-unit">m/s</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span style="color:var(--cyan);">●</span> PRESSURE INLET</div>
+        <div class="kpi-value" id="kpiP1" style="color:var(--cyan);">200.000</div>
+        <div class="kpi-unit">kPa</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span style="color:var(--red);">●</span> PRESSURE OUTLET</div>
+        <div class="kpi-value" id="kpiP2" style="color:var(--red);">170.000</div>
+        <div class="kpi-unit">kPa</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-header"><span style="color:var(--yellow);">●</span> VOLUME FLOW RATE</div>
+        <div class="kpi-value" id="kpiQ" style="color:var(--yellow);">0.01571</div>
+        <div class="kpi-unit">m³/s</div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-grid">
+      <!-- LEFT VISUALIZATION -->
+      <div class="panel" style="margin-bottom:0;">
+        <div class="section-title">02 / Real-time Fluid Visualization (Touch & Drag 3D)</div>
+        <div id="plot3d"></div>
+        <div class="charts-2d">
+          <div id="plotV"></div>
+          <div id="plotP"></div>
+        </div>
+        <div class="legend-bar">
+          <div class="legend-item"><span style="color:var(--cyan);">●</span> PIPE GEOMETRY</div>
+          <div class="legend-item"><span style="color:var(--green);">●</span> FORWARD FLOW</div>
+          <div class="legend-item"><span style="color:var(--red);">●</span> REVERSE FLOW</div>
+          <div class="legend-item"><span style="color:var(--yellow);">●</span> ENDPOINT MARKER</div>
+        </div>
+      </div>
+
+      <!-- RIGHT INFO PANEL -->
+      <div class="panel" style="margin-bottom:0;">
+        <div class="section-title">03 / Parameter Comparison</div>
+        <table>
+          <thead>
+            <tr>
+              <th>PARAMETER</th>
+              <th>INLET</th>
+              <th>OUTLET</th>
+              <th>UNIT</th>
+            </tr>
+          </thead>
+          <tbody id="compTableBody"></tbody>
+        </table>
+
+        <div class="section-title">04 / Calculation Details</div>
+        <div class="detail-box" id="detailBox"></div>
+      </div>
+    </div>
+
+    <!-- 05 / AUTOMATIC ANALYSIS -->
+    <div class="panel">
+      <div class="section-title">05 / Automatic Engineering Analysis</div>
+      <div class="analysis-text" id="analysisBox"></div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <span id="statusText" style="color:var(--green);">● SYSTEM READY</span>
+      <span>FLUIDSIM 3D &nbsp;|&nbsp; CONTINUITY &nbsp;|&nbsp; BERNOULLI &nbsp;|&nbsp; GITHUB PAGES EDITION</span>
+    </footer>
+  </div>
+
+  <script>
+    // FLUID CONSTANTS
+    const RHO = 1000;
+    const G = 9.81;
+    const PANJANG = 10;
+    const NUM_PARTICLES = 90;
+
+    let state = {
+      D1: 0.10,
+      D2: 0.05,
+      V1: 2.0,
+      P1: 200000,
+      arah: 1
+    };
+
+    let isRunning = true;
+    let plotsInitialized = false;
+
+    // PARTICLE INITIALIZATION
+    const px = Array.from({ length: NUM_PARTICLES }, () => Math.random() * PANJANG);
+    const pTheta = Array.from({ length: NUM_PARTICLES }, () => Math.random() * 2 * Math.PI);
+    const pRadial = Array.from({ length: NUM_PARTICLES }, () => 0.08 + Math.random() * 0.77);
+
+    // FLUID EQUATIONS
+    function radiusPipa(x) {
+      let t = Math.min(Math.max(x / PANJANG, 0), 1);
+      t = t * t * (3 - 2 * t);
+      return (state.D1 + (state.D2 - state.D1) * t) / 2;
+    }
+
+    function luasLokal(x) {
+      const r = radiusPipa(x);
+      return Math.PI * r * r;
+    }
+
+    function getFlowParams() {
+      const A1 = (Math.PI * state.D1 * state.D1) / 4;
+      const A2 = (Math.PI * state.D2 * state.D2) / 4;
+      const Ain = state.arah === 1 ? A1 : A2;
+      const Aout = state.arah === 1 ? A2 : A1;
+      const Din = state.arah === 1 ? state.D1 : state.D2;
+      const Dout = state.arah === 1 ? state.D2 : state.D1;
+
+      const Vin = state.V1;
+      const Vout = (Vin * Ain) / Aout;
+      const Q = Ain * Vin;
+      const Pin = state.P1;
+      const Pout = Pin + 0.5 * RHO * (Vin * Vin - Vout * Vout);
+
+      return { Ain, Aout, Din, Dout, Vin, Vout, Q, Pin, Pout };
+    }
+
+    function kecepatanLokal(x) {
+      const { Ain } = getFlowParams();
+      return (Ain * state.V1) / luasLokal(x);
+    }
+
+    function tekananLokal(x) {
+      const v = kecepatanLokal(x);
+      return state.P1 + 0.5 * RHO * (state.V1 * state.V1 - v * v);
+    }
+
+    function setStatus(msg, color) {
+      const el = document.getElementById('statusText');
+      el.textContent = msg;
+      el.style.color = color;
+    }
+
+    function showWarning(msg) {
+      const banner = document.getElementById('warningBanner');
+      if (msg) {
+        banner.textContent = msg;
+        banner.style.display = 'block';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    // MAIN SIMULATION UPDATE
+    function runSimulation() {
+      const d1 = parseFloat(document.getElementById('d1').value);
+      const d2 = parseFloat(document.getElementById('d2').value);
+      const v1 = parseFloat(document.getElementById('v1').value);
+      const p1 = parseFloat(document.getElementById('p1').value) * 1000;
+      const arah = parseInt(document.getElementById('direction').value, 10);
+
+      if (![d1, d2, v1, p1].every(val => Number.isFinite(val) && val > 0)) {
+        showWarning('⚠️ Input Error: Masukkan angka positif yang valid pada seluruh parameter.');
+        return;
+      }
+
+      const oldState = { ...state };
+      state = { D1: d1, D2: d2, V1: v1, P1: p1, arah };
+
+      // Check pressure along entire pipe
+      const xArr = Array.from({ length: 200 }, (_, i) => (i / 199) * PANJANG);
+      const vArr = xArr.map(kecepatanLokal);
+      const pArr = xArr.map(x => tekananLokal(x) / 1000);
+
+      if (Math.min(...pArr) <= 0) {
+        state = oldState;
+        showWarning('⚠️ Pressure Warning: Tekanan lokal turun hingga ≤ 0 kPa (kavitasi/vakum). Periksa input Anda.');
+        return;
+      }
+
+      showWarning(null);
+      const { Ain, Aout, Din, Dout, Vin, Vout, Q, Pin, Pout } = getFlowParams();
+
+      // Update KPI Cards
+      document.getElementById('kpiV1').textContent = Vin.toFixed(3);
+      document.getElementById('kpiV2').textContent = Vout.toFixed(3);
+      document.getElementById('kpiP1').textContent = (Pin / 1000).toFixed(3);
+      document.getElementById('kpiP2').textContent = (Pout / 1000).toFixed(3);
+      document.getElementById('kpiQ').textContent = Q.toFixed(5);
+
+      // Update Table
+      const rows = [
+        ['Diameter', Din.toPrecision(4), Dout.toPrecision(4), 'm'],
+        ['Area', Ain.toPrecision(4), Aout.toPrecision(4), 'm²'],
+        ['Velocity', Vin.toPrecision(4), Vout.toPrecision(4), 'm/s'],
+        ['Pressure', (Pin / 1000).toPrecision(4), (Pout / 1000).toPrecision(4), 'kPa'],
+        ['Flow Rate', Q.toPrecision(4), Q.toPrecision(4), 'm³/s']
+      ];
+      document.getElementById('compTableBody').innerHTML = rows
+        .map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`)
+        .join('');
+
+      // Update Calculation Details
+      const dirText = arah === 1 ? 'D1 → D2' : 'D2 → D1';
+      const hin = Pin / (RHO * G) + (Vin * Vin) / (2 * G);
+      const hout = Pout / (RHO * G) + (Vout * Vout) / (2 * G);
+
+      document.getElementById('detailBox').textContent =
+`FLUIDSIM 3D - ENGINEERING ANALYSIS
+===================================
+FLOW CONFIGURATION
+Direction       : ${dirText}
+Density         : ${RHO} kg/m³
+Gravity         : ${G} m/s²
+
+PIPE GEOMETRY
+Diameter inlet  : ${Din.toFixed(5)} m
+Diameter outlet : ${Dout.toFixed(5)} m
+Area inlet      : ${Ain.toFixed(7)} m²
+Area outlet     : ${Aout.toFixed(7)} m²
+
+CONTINUITY EQUATION (A1 × V1 = A2 × V2)
+Velocity inlet  : ${Vin.toFixed(5)} m/s
+Velocity outlet : ${Vout.toFixed(5)} m/s
+Flow Rate (Q)   : ${Q.toFixed(8)} m³/s (${(Q * 1000).toFixed(4)} L/s)
+
+BERNOULLI EQUATION
+Pressure inlet  : ${Pin.toFixed(2)} Pa (${(Pin / 1000).toFixed(3)} kPa)
+Pressure outlet : ${Pout.toFixed(2)} Pa (${(Pout / 1000).toFixed(3)} kPa)
+
+TOTAL HEAD
+H inlet         : ${hin.toFixed(5)} m
+H outlet        : ${hout.toFixed(5)} m`;
+
+      // Update Automatic Analysis
+      const jenis = Dout < Din ? 'Konvergen' : Dout > Din ? 'Divergen' : 'Diameter tetap';
+      const ubahV = Vout > Vin ? 'meningkat' : Vout < Vin ? 'menurun' : 'tetap';
+      const ubahP = Pout > Pin ? 'meningkat' : Pout < Pin ? 'menurun' : 'tetap';
+
+      document.getElementById('analysisBox').innerHTML =
+        `<strong>GEOMETRY :</strong> ${jenis} &nbsp;&nbsp;|&nbsp;&nbsp; <strong>FLOW :</strong> ${dirText}<br>` +
+        `Kecepatan keluar <strong>${ubahV}</strong> menjadi <strong>${Vout.toFixed(3)} m/s</strong>. ` +
+        `Tekanan keluar <strong>${ubahP}</strong> menjadi <strong>${(Pout / 1000).toFixed(3)} kPa</strong>.<br>` +
+        `Debit aliran konstan sebesar <strong>${Q.toFixed(6)} m³/s</strong> (${(Q * 1000).toFixed(2)} L/s). ` +
+        `Analisis menggunakan persamaan kontinuitas dan Bernoulli ideal.`;
+
+      renderPlots(xArr, vArr, pArr);
+      setStatus('● SIMULATION SUCCESSFULLY UPDATED', 'var(--green)');
+    }
+
+    function renderPlots(xArr, vArr, pArr) {
+      const rmax = Math.max(state.D1, state.D2) / 2;
+
+      // 3D Pipe Surface Mesh
+      const nx = 45, nth = 30;
+      const X = [], Y = [], Z = [];
+      for (let j = 0; j < nth; j++) {
+        const th = (j / (nth - 1)) * 2 * Math.PI;
+        const rowX = [], rowY = [], rowZ = [];
+        for (let i = 0; i < nx; i++) {
+          const x = (i / (nx - 1)) * PANJANG;
+          const r = radiusPipa(x) / rmax;
+          rowX.push(x);
+          rowY.push(r * Math.cos(th));
+          rowZ.push(r * Math.sin(th));
+        }
+        X.push(rowX); Y.push(rowY); Z.push(rowZ);
+      }
+
+      const py = px.map((x, i) => (radiusPipa(x) / rmax) * Math.sqrt(pRadial[i]) * Math.cos(pTheta[i]));
+      const pz = px.map((x, i) => (radiusPipa(x) / rmax) * Math.sqrt(pRadial[i]) * Math.sin(pTheta[i]));
+      const pv = px.map(kecepatanLokal);
+
+      const arrowColor = state.arah === 1 ? '#22C55E' : '#FB7185';
+      const data3d = [
+        {
+          type: 'surface',
+          x: X, y: Y, z: Z,
+          colorscale: [[0, '#38BDF8'], [1, '#2563EB']],
+          opacity: 0.22,
+          showscale: false,
+          hoverinfo: 'skip'
+        },
+        {
+          type: 'scatter3d',
+          mode: 'markers',
+          x: [...px], y: py, z: pz,
+          marker: {
+            size: 4.5,
+            color: pv,
+            colorscale: 'Turbo',
+            colorbar: { title: 'v (m/s)', thickness: 10, len: 0.75, tickfont: { color: '#94A3B8' } },
+            opacity: 0.95
+          },
+          name: 'Particles'
+        },
+        {
+          type: 'cone',
+          x: [state.arah === 1 ? 4.3 : 5.7],
+          y: [0], z: [0],
+          u: [state.arah === 1 ? 1.6 : -1.6],
+          v: [0], w: [0],
+          colorscale: [[0, arrowColor], [1, arrowColor]],
+          showscale: false,
+          sizemode: 'absolute',
+          sizeref: 0.45,
+          hoverinfo: 'skip'
+        }
+      ];
+
+      const layout3d = {
+        paper_bgcolor: '#111C30',
+        font: { color: '#F8FAFC', size: 10 },
+        margin: { l: 0, r: 0, t: 10, b: 0 },
+        showlegend: false,
+        uirevision: 'keep-camera',
+        scene: {
+          xaxis: { title: 'LENGTH (m)', backgroundcolor: '#0B1426', gridcolor: '#293B55', range: [0, PANJANG] },
+          yaxis: { title: 'Y', backgroundcolor: '#0B1426', gridcolor: '#293B55', range: [-1.2, 1.2] },
+          zaxis: { title: 'Z', backgroundcolor: '#0B1426', gridcolor: '#293B55', range: [-1.2, 1.2] },
+          aspectratio: { x: 2.5, y: 0.85, z: 0.85 },
+          camera: { eye: { x: 1.35, y: -1.65, z: 0.8 } }
+        }
+      };
+
+      const config = { responsive: true, displaylogo: false };
+
+      if (!plotsInitialized) {
+        Plotly.newPlot('plot3d', data3d, layout3d, config);
+      } else {
+        Plotly.react('plot3d', data3d, layout3d, config);
+      }
+
+      // 2D Velocity Plot
+      const traceV = [
+        {
+          x: xArr, y: vArr,
+          mode: 'lines',
+          line: { color: '#38BDF8', width: 2.5 },
+          fill: 'tozeroy',
+          fillcolor: 'rgba(56, 189, 248, 0.12)',
+          name: 'Velocity'
+        },
+        {
+          x: [0, PANJANG], y: [vArr[0], vArr[vArr.length - 1]],
+          mode: 'markers',
+          text: state.arah === 1 ? ['Inlet (x=0)', 'Outlet (x=10)'] : ['Outlet (x=0)', 'Inlet (x=10)'],
+          hoverinfo: 'text+y',
+          marker: { color: '#FACC15', size: 8 },
+          showlegend: false
+        }
+      ];
+      const layoutV = {
+        title: { text: 'VELOCITY DISTRIBUTION', font: { size: 12, color: '#F8FAFC' } },
+        xaxis: { title: 'Pipe Position (m)', gridcolor: '#293B55', color: '#94A3B8' },
+        yaxis: { title: 'Velocity (m/s)', gridcolor: '#293B55', color: '#94A3B8' },
+        paper_bgcolor: '#111C30',
+        plot_bgcolor: '#111C30',
+        margin: { l: 48, r: 16, t: 38, b: 38 },
+        showlegend: false
+      };
+      Plotly.react('plotV', traceV, layoutV, config);
+
+      // 2D Pressure Plot
+      const traceP = [
+        {
+          x: xArr, y: pArr,
+          mode: 'lines',
+          line: { color: '#FB7185', width: 2.5 },
+          fill: 'tozeroy',
+          fillcolor: 'rgba(251, 113, 133, 0.12)',
+          name: 'Pressure'
+        },
+        {
+          x: [0, PANJANG], y: [pArr[0], pArr[pArr.length - 1]],
+          mode: 'markers',
+          text: state.arah === 1 ? ['Inlet (x=0)', 'Outlet (x=10)'] : ['Outlet (x=0)', 'Inlet (x=10)'],
+          hoverinfo: 'text+y',
+          marker: { color: '#FACC15', size: 8 },
+          showlegend: false
+        }
+      ];
+      const layoutP = {
+        title: { text: 'PRESSURE DISTRIBUTION', font: { size: 12, color: '#F8FAFC' } },
+        xaxis: { title: 'Pipe Position (m)', gridcolor: '#293B55', color: '#94A3B8' },
+        yaxis: { title: 'Pressure (kPa)', gridcolor: '#293B55', color: '#94A3B8' },
+        paper_bgcolor: '#111C30',
+        plot_bgcolor: '#111C30',
+        margin: { l: 48, r: 16, t: 38, b: 38 },
+        showlegend: false
+      };
+      Plotly.react('plotP', traceP, layoutP, config);
+
+      plotsInitialized = true;
+    }
+
+    // PARTICLE ANIMATION LOOP
+    let lastFrame = 0;
+    function animateParticles(timestamp) {
+      if (isRunning && plotsInitialized && timestamp - lastFrame > 45) {
+        lastFrame = timestamp;
+        const rmax = Math.max(state.D1, state.D2) / 2;
+        const py = new Array(NUM_PARTICLES);
+        const pz = new Array(NUM_PARTICLES);
+        const pv = new Array(NUM_PARTICLES);
+
+        for (let i = 0; i < NUM_PARTICLES; i++) {
+          const v = kecepatanLokal(px[i]);
+          px[i] = (((px[i] + state.arah * v * 0.018) % PANJANG) + PANJANG) % PANJANG;
+          const r = (radiusPipa(px[i]) / rmax) * Math.sqrt(pRadial[i]);
+          py[i] = r * Math.cos(pTheta[i]);
+          pz[i] = r * Math.sin(pTheta[i]);
+          pv[i] = kecepatanLokal(px[i]);
+        }
+
+        Plotly.restyle('plot3d', {
+          x: [[...px]],
+          y: [py],
+          z: [pz],
+          'marker.color': [pv]
+        }, [1]);
+      }
+      requestAnimationFrame(animateParticles);
+    }
+
+    function playAnim() {
+      isRunning = true;
+      setStatus('● ANIMATION RUNNING', 'var(--green)');
+    }
+
+    function pauseAnim() {
+      isRunning = false;
+      setStatus('● ANIMATION PAUSED', 'var(--yellow)');
+    }
+
+    function resetSim() {
+      document.getElementById('d1').value = '0.10';
+      document.getElementById('d2').value = '0.05';
+      document.getElementById('v1').value = '2.0';
+      document.getElementById('p1').value = '200';
+      document.getElementById('direction').value = '1';
+      for (let i = 0; i < NUM_PARTICLES; i++) px[i] = Math.random() * PANJANG;
+      runSimulation();
+      playAnim();
+    }
+
+    // Bind Enter key on inputs
+    ['d1', 'd2', 'v1', 'p1'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') runSimulation();
+      });
+    });
+
+    // Resize Plotly charts smoothly on orientation/window change
+    window.addEventListener('resize', () => {
+      if (plotsInitialized) {
+        Plotly.Plots.resize('plot3d');
+        Plotly.Plots.resize('plotV');
+        Plotly.Plots.resize('plotP');
+      }
+    });
+
+    // Initial boot
+    runSimulation();
+    requestAnimationFrame(animateParticles);
+  </script>
+</body>
+</html>
